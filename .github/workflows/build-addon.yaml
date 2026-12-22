@@ -27,7 +27,7 @@ jobs:
       description: ${{ steps.normalize.outputs.description }}
     steps:
       - name: Check out the repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
@@ -83,12 +83,12 @@ jobs:
       matrix: ${{ fromJSON(needs.prepare.outputs.build_matrix) }}
     steps:
       - name: Check out the repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Build image
-        uses: ./.github/actions/build-image
+        uses: $/.github/actions/build-image
         with:
           arch: ${{ matrix.arch }}
           build-contexts: |
@@ -120,12 +120,12 @@ jobs:
       packages: write
     steps:
       - name: Check out the repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Publish multi-arch manifest
-        uses: ./.github/actions/publish-multi-arch-manifest
+        uses: $/.github/actions/publish-multi-arch-manifest
         with:
           architectures: ${{ needs.prepare.outputs.architectures }}
           container-registry-password: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,21 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+set -eo pipefail
+
+if bashio::config.true 'debug'; then
+	export __BASHIO_LOG_LEVEL=${__BASHIO_LOG_LEVEL_DEBUG}
+fi
+
+bashio::config.require 'base_domain'
+bashio::config.require 'email'
+
+bashio::log.info "Generating Caddyfile from template"
+extra_vars="${CADDY_EXTRA_VARS:-}"
+[[ -z "${extra_vars}" ]] && extra_vars="{}"
+bashio::addon.config \
+	| jq --argjson extra "${extra_vars}" '. * $extra' \
+	| tempio -template /etc/caddy/Caddyfile.gtpl -out /etc/caddy/Caddyfile
+bashio::log.debug "Caddyfile: $(cat /etc/caddy/Caddyfile)"
+
+bashio::log.info "Starting Caddy..."
+exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile

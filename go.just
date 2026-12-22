@@ -1,8 +1,7 @@
-mod-tidy:
+tidy:
     go mod tidy
 
-fmt-check:
-    gofmt -d -e -s .
-
-vet pkgs="./...": fmt-check
+vet pkgs="./...":
+    gofmt -d -e -s {{ parent_dir(pkgs) }}
     go vet {{ pkgs }}
+    go tool staticcheck {{ pkgs }}

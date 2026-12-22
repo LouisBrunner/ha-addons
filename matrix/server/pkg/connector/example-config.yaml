@@ -1,9 +1,0 @@
-# ACP agents exposed as contacts. Each needs a unique id (lowercase a-z, 0-9, _ and -).
-# transport is websocket (url, headers: [{name, value}]) or stdio (command, args, env: [{name, value}]).
-# Example: {id: claude, name: Claude, transport: stdio, command: claude-agent-acp, cwd: /data}
-agents: []
-
-# Minimum delay between Matrix edits of a streaming message
-edit_interval_ms: 1500
-# Unanswered permission requests are cancelled after this long
-permission_timeout_s: 300

@@ -5,21 +5,10 @@ services:
       dockerfile_inline: |
         FROM ghcr.io/home-assistant/devcontainer:6-apps
         ARG PDS_VERSION=v0.4.5009
-        RUN mkdir -p /usr/local/lib/pdsadmin \
-          && curl -fsSL https://raw.githubusercontent.com/bluesky-social/pds/$${PDS_VERSION}/pdsadmin.sh \
-            -o /usr/local/bin/pdsadmin \
-          && for cmd in account create-invite-code help request-crawl update; do \
-               curl -fsSL "https://raw.githubusercontent.com/bluesky-social/pds/$${PDS_VERSION}/pdsadmin/$${cmd}.sh" \
-                 | sed 's|https://$${PDS_HOSTNAME}|http://$${PDS_HOSTNAME}|g' \
-                 > "/usr/local/lib/pdsadmin/$${cmd}.sh"; \
-             done \
-          && sed -i 's|PDSADMIN_BASE_URL=.*|PDSADMIN_BASE_URL="file:///usr/local/lib/pdsadmin"|' \
-            /usr/local/bin/pdsadmin \
-          && chmod +x /usr/local/bin/pdsadmin
         RUN apt install -y sqlite3
         RUN sed -i \
-              's/system prune -f/container prune -f \&\& docker network prune -f \&\& docker image prune -f/' \
-              /usr/bin/supervisor_run
+          's/system prune -f/container prune -f \&\& docker network prune -f \&\& docker image prune -f/' \
+          /usr/bin/supervisor_run
     configs:
       - source: indocker
         target: /.indocker
@@ -29,11 +18,6 @@ services:
         target: /etc/systemd/system/hassio-bootstrap.service
       - source: hassio-preset
         target: /usr/lib/systemd/system-preset/00-hassio.preset
-      - source: goat
-        target: /usr/local/bin/goat
-        mode: 755
-      - source: pds-env
-        target: /pds/pds.env
       - source: docker-daemon
         target: /etc/docker/daemon.json
     working_dir: /mnt/supervisor/apps/local
@@ -42,7 +26,6 @@ services:
       WORKSPACE_DIRECTORY: /mnt/supervisor/apps
       SUPERVISOR_CHANNEL: beta
     volumes:
-      - ~/.docker_bash_history:/root/.bash_history
       - .:/mnt/supervisor/apps/local
       - docker:/var/lib/docker
       - containerd:/var/lib/containerd
@@ -68,27 +51,14 @@ configs:
   docker-daemon:
     content: |
       {
-          "log-driver": "journald",
-          "ip6tables": true,
-          "experimental": true,
-          "log-opts": {
-              "tag": "{{.Name}}"
-          },
-          "dns": ["192.168.0.32"]
+        "log-driver": "journald",
+        "ip6tables": true,
+        "experimental": true,
+        "log-opts": {
+          "tag": "{{.Name}}"
+        },
+        "dns": ["192.168.0.32"]
       }
-  goat:
-    content: |
-      #!/bin/bash
-
-      source /pds/pds.env
-      docker exec -e PDS_HOST="http://$${PDS_HOSTNAME}" -e PDS_ADMIN_PASSWORD -it addon_local_atproto-pds goat $@
-  pds-env:
-    content: |
-      PDS_ADMIN_PASSWORD="$(jq -r .admin_password $${WORKSPACE_DIRECTORY}/data/local_atproto-pds/options.json)"
-      export PDS_ADMIN_PASSWORD
-      FORMAT='{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}'
-      PDS_HOSTNAME="$(docker inspect addon_local_atproto-pds --format "$$FORMAT"):3000"
-      export PDS_HOSTNAME
   hassio-preset:
     content: |
       enable hassio-supervisor.service

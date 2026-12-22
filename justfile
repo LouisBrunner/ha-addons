@@ -1,11 +1,8 @@
 import 'go.just'
-
 mod common '_common'
+set default-list
 
 inside_docker := path_exists("/.indocker")
-
-default:
-    @just --list
 
 vet-all: (vet "./... ./_common/testhelpers/")
 

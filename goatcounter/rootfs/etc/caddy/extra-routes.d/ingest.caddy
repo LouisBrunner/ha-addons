@@ -1,6 +1,0 @@
-@ingest path /count /count.js /count.v*.js
-handle @ingest {
-	reverse_proxy http://127.0.0.1:8080 {
-		header_up Cf-Connecting-Ip {client_ip}
-	}
-}

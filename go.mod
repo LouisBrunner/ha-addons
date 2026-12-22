@@ -1,6 +1,6 @@
 module github.com/LouisBrunner/ha-addons
 
-go 1.25.0
+go 1.27.5
 
 require (
 	github.com/moby/moby/api v1.55.0

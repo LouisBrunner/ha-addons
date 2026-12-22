@@ -3,10 +3,10 @@
 	{{ if .debug }}
 	debug
 	{{ end }}
-	{{ if .local_certs }}
-	local_certs
-	{{ end }}
 	admin off
+	{{ if .cloudflare_api_token }}
+	acme_dns cloudflare {{ .cloudflare_api_token }}
+  {{ end }}
 	servers {
 		timeouts {
 			read_header 60s
@@ -14,9 +14,15 @@
 			write 5m
 			idle 60s
 		}
-		trusted_proxies static 172.30.33.0/24
-		client_ip_headers Cf-Connecting-Ip
+		{{ if .trusted_proxies }}
+		trusted_proxies static {{ range .trusted_proxies }}{{ . }} {{ end }}
+		{{ end }}
+		{{ if .client_ip_headers }}
+		client_ip_headers {{ range .client_ip_headers }}{{ . }} {{ end }}
+		{{ end }}
 	}
+
+	// TODO: allow importing file if exist
 }
 
 {{ $hardening := .hardening }}
@@ -26,6 +32,7 @@
 		{{ range $hardening.block_scanner_probes }}
 		path {{ . }}
 		{{ end }}
+	  // TODO: allow importing file if exist
 	}
 	respond @probe 403
 }
@@ -37,6 +44,8 @@
 {{ $body_size := $max_body_size }}
 {{ if hasKey . "max_body_size_megabytes" }}{{ $body_size = .max_body_size_megabytes }}{{ end }}
 {{ .name }}.{{ $base_domain }} {
+	// TODO: allow importing file if exist
+
 	log
 	{{ if $hardening.block_scanner_probes }}
 	import block_probes
@@ -66,8 +75,10 @@
 		{{ end }}
 		Cross-Origin-Opener-Policy "same-origin"
 		Cross-Origin-Embedder-Policy "credentialless"
+		{{ if $hardening.frame_busting }}
 		X-Frame-Options "DENY"
 		+Content-Security-Policy "frame-ancestors 'none'"
+		{{ end }}
 		-X-Powered-By
 		{{ if .no_store }}
 		Cache-Control "no-store"
@@ -84,3 +95,5 @@
 
 	respond 421
 }
+
+// TODO: allow importing file if exist

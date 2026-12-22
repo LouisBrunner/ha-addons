@@ -10,8 +10,3 @@ run:
 
 vlc-test:
     vlc --rtsp-tcp --verbose 4 rtsp://:@localhost:{{ port }}/test
-
-staticcheck:
-    go tool staticcheck ./...
-
-check: vet staticcheck
