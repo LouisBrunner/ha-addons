@@ -2,7 +2,7 @@
 FROM ghcr.io/project-zot/zot:v2.1.18 AS zot
 
 FROM ghcr.io/home-assistant/base:3.23
-RUN apk add --no-cache jq~1.8.1 curl~8.19.0 gcompat~1.1.0 openssl~3.5.7 netcat-openbsd~1.234.1
+RUN apk add --no-cache jq~1.8.2 curl~8.22.0 gcompat~1.1.0 openssl~3.5.9 netcat-openbsd~1.234.1
 
 ARG TARGETARCH
 COPY --from=zot /usr/local/bin/zot-linux-${TARGETARCH} /usr/bin/zot

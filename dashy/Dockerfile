@@ -1,11 +1,19 @@
 # syntax=docker/dockerfile:1
+
+FROM scratch AS common
+#checkov:skip=CKV_DOCKER_4: same behavior as COPY + extraction
+ADD --unpack http://localhost:8787/common.tar.gz /
+
 FROM ghcr.io/lissy93/dashy:4.5.12 AS app
 FROM oven/bun:1-alpine AS bun
 
 FROM ghcr.io/home-assistant/base:3.23
-RUN apk add --no-cache curl~8.20.0 yq-go~4.49.2
+RUN apk add --no-cache curl~8.22.0 yq-go~4.49.2
+ENV NODE_ENV=production
+ENV IS_DOCKER=true
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 COPY --from=app /app /app
+COPY --from=common /base /
 COPY rootfs /
 CMD ["/run.sh"]
 

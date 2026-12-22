@@ -2,13 +2,12 @@ FROM atcr.io/tangled.org/knot:v1.15.0-alpha
 ARG BASHIO_VERSION=v0.18.1
 
 SHELL ["/bin/ash", "-o", "pipefail", "-c"]
-RUN apk add --no-cache curl~8.21.0 jq~1.8.1 openssl~3.5.7 bash~5.3.9 netcat-openbsd~1.234.1 \
+RUN apk add --no-cache curl~8.22.0 jq~1.8.2 openssl~3.5.9 bash~5.3.9 netcat-openbsd~1.234.1 \
   && mkdir -p /usr/lib/bashio \
   && curl -fsSL "https://github.com/hassio-addons/bashio/archive/${BASHIO_VERSION}.tar.gz" \
   | tar -xzm --strip-components=2 -C /usr/lib/bashio && ln -s /usr/lib/bashio/bashio /usr/bin/bashio
 
 COPY rootfs /
-CMD ["/run.sh"]
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s \
   CMD nc -z 127.0.0.1 5555

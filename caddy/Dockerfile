@@ -9,7 +9,7 @@ RUN xcaddy build \
   --with github.com/mholt/caddy-ratelimit@v0.1.0
 
 FROM ghcr.io/home-assistant/base:3.23
-RUN apk add --no-cache jq~1.8.1
+RUN apk add --no-cache jq~1.8.2
 COPY --from=builder /usr/bin/caddy /usr/bin/caddy
 COPY --from=common /base /
 COPY --from=common /caddy /

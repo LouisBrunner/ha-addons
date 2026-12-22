@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.4
+
+- Update yarr to v2.9
+
 ## 0.0.3
 
 - Validate `hostname`, `oidc.issuer`, and `base_path` against their expected formats

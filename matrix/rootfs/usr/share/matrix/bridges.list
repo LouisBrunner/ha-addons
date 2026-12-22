@@ -1,0 +1,10 @@
+whatsapp 29318 mautrix-whatsapp v2 -
+signal 29328 mautrix-signal v2 -
+telegram 29317 mautrix-telegram v2 api_id,api_hash
+messenger 29319 mautrix-meta v2 -
+instagram 29320 mautrix-instagram v2 -
+twitter 29327 mautrix-twitter v2 -
+linkedin 29341 mautrix-linkedin v2 -
+discord 29334 mautrix-discord legacy -
+irc 29343 mautrix-irc v2 -
+acp 29399 acp-bridge v2 agents

@@ -13,6 +13,95 @@ configuration:
     name: Invite Required
     description: >-
       Require invite codes to create new accounts
+  contact_email:
+    name: Contact Email
+    description: >-
+      Contact email published to relays/AppViews for abuse/security reports about your PDS
+  relays:
+    name: Relays
+    description: >-
+      Relays to notify of new commits so they subscribe to your firehose
+  blob_upload_limit_megabytes:
+    name: Blob Upload Limit (MB)
+    description: >-
+      Maximum size of a single blob upload, in megabytes
+  plc_url:
+    name: PLC Directory URL
+    description: >-
+      DID resolution service
+  app_view:
+    name: App View configuration
+    fields:
+      url:
+        name: App View URL
+        description: >-
+          App View used by Bluesky clients connecting to your PDS
+      did:
+        name: App View DID
+        description: >-
+          DID of the App View service above
+  report_service:
+    name: Report service configuration
+    fields:
+      url:
+        name: Report Service URL
+        description: >-
+          Service moderation reports get forwarded to
+      did:
+        name: Report Service DID
+        description: >-
+          DID of the report service above
+  privacy_policy_url:
+    name: Privacy Policy URL
+    description: >-
+      Shown to users on the built-in account UI
+  terms_of_service_url:
+    name: Terms of Service URL
+    description: >-
+      Shown to users on the built-in account UI
+  rate_limits:
+    name: Rate limiting configuration
+    fields:
+      enabled:
+        name: Enable Rate Limits
+        description: >-
+          Enable built-in API rate limiting
+      bypass_key:
+        name: Bypass Key
+        description: >-
+          Shared secret; requests sending header x-ratelimit-bypass with this value skip rate limiting
+      bypass_ips:
+        name: Bypass IPs
+        description: >-
+          IPs exempt from rate limiting. Exact-match only, no CIDR/subnet support
+  repo_imports:
+    name: Repo imports configuration
+    fields:
+      enabled:
+        name: Accept Repo Imports
+        description: >-
+          Allow importing a repo from elsewhere, e.g. migrating an existing account onto this PDS
+      max_size_megabytes:
+        name: Max Import Size (MB)
+        description: >-
+          Cap the size of an imported repo, in megabytes (0 = no cap)
+  service_handle_domains:
+    name: Service Handle Domains
+    description: >-
+      Domains under which users can self-serve a handle, e.g. handle.mydomain.com. Defaults to your hostname
+  oauth_trusted_clients:
+    name: OAuth Trusted Clients
+    description: >-
+      OAuth client IDs exempt from the consent screen
+  password_login:
+    name: Password Login
+    description: >-
+      Let apps sign in with the account password. When off, only OAuth and app
+      passwords work, and apps signed in with the account password are signed out
+  extra_management_page:
+    name: Extra Management Page
+    description: >-
+      Serve the /account/manage page for app passwords and signed-in apps
   recovery_did_key:
     name: Recovery DID Key (Recommended)
     description: >-

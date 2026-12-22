@@ -4,7 +4,7 @@ description: "Self-hosted expense splitting (Splitwise alternative) with OIDC-on
 version: "0.0.1"
 slug: "splitpro"
 url: "https://github.com/LouisBrunner/ha-addons/blob/main/splitpro"
-# image: ghcr.io/louisbrunner/ha-splitpro
+image: ghcr.io/louisbrunner/ha-splitpro
 init: false
 arch:
   - aarch64

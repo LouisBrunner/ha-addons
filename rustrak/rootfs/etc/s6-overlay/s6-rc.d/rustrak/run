@@ -1,0 +1,38 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+set -eo pipefail
+
+source /lib/_funcs.sh
+
+bashio::config.require 'hostname'
+bashio::config.require 'admin.email'
+bashio::config.require.safe_password 'admin.password'
+
+mkdir -p /data/sourcemaps
+
+SESSION_SECRET_FILE=/data/session_secret
+if ! bashio::fs.file_exists "${SESSION_SECRET_FILE}"; then
+	bashio::log.info "First run: generating session secret..."
+	openssl rand -hex 48 >"${SESSION_SECRET_FILE}"
+	chmod 600 "${SESSION_SECRET_FILE}"
+fi
+SESSION_SECRET_KEY="$(cat "${SESSION_SECRET_FILE}")"
+CREATE_SUPERUSER="$(bashio::config 'admin.email'):$(bashio::config 'admin.password')"
+PUBLIC_URL="https://$(bashio::config 'hostname')"
+export SESSION_SECRET_KEY CREATE_SUPERUSER PUBLIC_URL
+
+export HOST=127.0.0.1 PORT=8080
+export DATABASE_URL=sqlite:///data/rustrak.db
+export SOURCEMAP_STORAGE_PATH=/data/sourcemaps
+export RUSTRAK_DASHBOARD_DIR=/usr/share/rustrak
+export SSL_PROXY=true RUSTRAK_TELEMETRY=off
+export RUST_LOG=info
+export DATABASE_MAX_CONNECTIONS=2 MIMALLOC_PURGE_DELAY=0
+if bashio::config.true 'debug'; then
+	export RUST_LOG=debug
+fi
+
+bashio::log.info "Starting Rustrak on ${HOST}:${PORT}..."
+glibc="$(echo /opt/glibc/*-linux-gnu)"
+# One worker thread per CPU, each with its own allocator heap: a single CPU saves ~30 MiB.
+exec taskset -c 0 "${glibc}"/ld-linux-*.so.* --library-path "${glibc}" /usr/bin/rustrak

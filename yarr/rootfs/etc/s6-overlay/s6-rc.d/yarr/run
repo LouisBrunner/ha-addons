@@ -2,7 +2,7 @@
 # shellcheck shell=bash
 set -e
 
-source /etc/s6-overlay/scripts/logging.sh
+source /lib/_funcs.sh
 
 mkdir -p /data
 

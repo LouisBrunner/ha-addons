@@ -55,7 +55,7 @@ browsers and clients won't trust the certificate unless they trust that local CA
 `hardening` sets protective defaults not otherwise applied automatically. Every knob below
 is disabled by setting it to `0` (or an empty list) — there's no separate `enabled` flag.
 
-- Client-facing read/write timeouts fixed at 60s each, not configurable.
+- Client-facing timeouts fixed, not configurable: 5m hard ceiling on reading a request body or writing a response, 60s idle timeout on each (reset on every byte transferred, so a slow-but-active upload or download isn't cut off early).
 - **`hardening.rate_limit.events`/`.window`** (default `500` requests per `10s`) — per-site,
   per-client rate limit, keyed on the resolved real client IP (see below). Set `events` to
   `0` to disable.
@@ -73,7 +73,7 @@ is disabled by setting it to `0` (or an empty list) — there's no separate `ena
 
 Always on, not configurable: `X-Content-Type-Options: nosniff`,
 `Referrer-Policy: same-origin`, `Cross-Origin-Opener-Policy: same-origin`,
-`Cross-Origin-Embedder-Policy: credentialless`,
+`Cross-Origin-Embedder-Policy: credentialless`, `X-Frame-Options: DENY`,
 a `Content-Security-Policy: frame-ancestors 'none'` (added, not replacing an upstream CSP),
 `X-Powered-By` removed, and JSON access logging per site. Also includes an internal
 `/healthz` endpoint on port 8080, used by this add-on's own container healthcheck.

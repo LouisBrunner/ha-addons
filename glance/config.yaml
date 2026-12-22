@@ -3,7 +3,7 @@ name: "Glance"
 description: "Self-hosted customizable dashboard with OIDC-only login"
 version: "0.0.1"
 slug: "glance"
-# image: ghcr.io/louisbrunner/ha-glance
+image: ghcr.io/louisbrunner/ha-glance
 url: "https://github.com/LouisBrunner/ha-addons/blob/main/glance"
 init: false
 arch:

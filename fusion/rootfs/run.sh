@@ -2,16 +2,15 @@
 # shellcheck shell=bash
 set -e
 
+source /lib/_funcs.sh
+
 bashio::config.require 'external_url'
 bashio::config.require 'oidc.issuer'
 bashio::config.require 'oidc.client_id'
 bashio::config.require.safe_password 'oidc.client_secret'
 
 EXTERNAL_URL="$(bashio::config 'external_url')"
-if [[ "${EXTERNAL_URL}" != http://* && "${EXTERNAL_URL}" != https://* ]]; then
-	bashio::log.fatal "external_url must include a scheme, e.g. 'https://fusion.mydomain.com'"
-	exit 1
-fi
+validate_external_url "${EXTERNAL_URL}"
 
 mkdir -p /data
 

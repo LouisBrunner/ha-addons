@@ -3,7 +3,7 @@ name: "Caddy"
 description: "Generic HTTPS reverse proxy with automatic certs"
 version: "0.0.1"
 slug: "caddy"
-# image: ghcr.io/louisbrunner/ha-caddy
+image: ghcr.io/louisbrunner/ha-caddy
 url: "https://github.com/LouisBrunner/ha-addons/blob/main/caddy"
 init: false
 arch:
@@ -69,8 +69,8 @@ schema:
     rate_limit:
       events: int(0,)?
       window: "match(^[0-9]+(ns|us|µs|ms|s|m|h)([0-9]+(ns|us|µs|ms|s|m|h))*$)?"
-    block_scanner_probes: ["str"]
-    permissions_policy: ["str"]
+    block_scanner_probes: ["match(^[a-zA-Z0-9*_./-]+$)"]
+    permissions_policy: ["match(^[a-z0-9-]+$)"]
   local_certs: bool?
   debug: bool?
 ports:

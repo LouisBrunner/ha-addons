@@ -10,8 +10,9 @@
 	servers {
 		timeouts {
 			read_header 60s
-			read_body 60s
-			write 60s
+			read_body 5m
+			write 5m
+			idle 60s
 		}
 		trusted_proxies static 172.30.33.0/24
 		client_ip_headers Cf-Connecting-Ip

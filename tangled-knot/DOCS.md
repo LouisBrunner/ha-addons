@@ -32,7 +32,7 @@ The following paths are stored in `/data` and survive app restarts and updates:
 | --------------------- | ---------------------------------------------- |
 | `/data/knotserver.db` | SQLite database                                |
 | `/data/repositories/` | Bare Git repositories                          |
-| `/data/keys/`         | SSH host keys (symlinked from `/etc/ssh/keys`) |
+| `/data/ssh_host_*`    | SSH host keys (`/etc/ssh/keys` points to `/data`) |
 
 ## Registering your knot with Tangled
 

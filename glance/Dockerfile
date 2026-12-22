@@ -7,7 +7,7 @@ ADD --unpack http://localhost:8787/common.tar.gz /
 FROM glanceapp/glance:v0.8.5 AS app
 
 FROM ghcr.io/home-assistant/base:3.23
-RUN apk add --no-cache caddy~2.11.4 openssl~3.5.7 jq~1.8.1 curl~8.20.0
+RUN apk add --no-cache caddy~2.11.4 openssl~3.5.9 jq~1.8.2 curl~8.22.0
 ARG OAUTH2_PROXY_VERSION=v7.15.3
 ARG TARGETARCH
 RUN --mount=from=common,source=_scripts/setup-oauth2-proxy.sh,target=/setup-oauth2-proxy.sh \

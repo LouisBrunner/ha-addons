@@ -209,11 +209,3 @@ func getOptionalClient(ctx *gortsplib.ServerConn) (*client, error) {
 	}
 	return clt, nil
 }
-
-func getClient(ctx *gortsplib.ServerConn) *client {
-	clt, err := getOptionalClient(ctx)
-	if err != nil {
-		panic(err)
-	}
-	return clt
-}

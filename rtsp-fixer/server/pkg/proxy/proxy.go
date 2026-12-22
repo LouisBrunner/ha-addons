@@ -15,6 +15,10 @@ var (
 		StatusCode:    base.StatusGatewayTimeout,
 		StatusMessage: "Gateway error",
 	}
+	errNotFound = &base.Response{
+		StatusCode:    base.StatusNotFound,
+		StatusMessage: "stream not found",
+	}
 	errNotImplemented = &base.Response{
 		StatusCode: base.StatusNotImplemented,
 	}
@@ -28,7 +32,10 @@ func wrapError(rsp *base.Response, err error) *base.Response {
 
 func (me *server) OnDescribe(ctx *gortsplib.ServerHandlerOnDescribeCtx) (*base.Response, *gortsplib.ServerStream, error) {
 	me.logger.Debugf("DESCRIBE request %+v", ctx)
-	clt := getClient(ctx.Conn)
+	clt, err := getOptionalClient(ctx.Conn)
+	if err != nil {
+		return errNotFound, nil, nil
+	}
 
 	url := clt.config.URL
 	me.logger.Debugf("Proxying DESCRIBE request to %s", url.String())
@@ -60,7 +67,10 @@ func (me *server) OnDescribe(ctx *gortsplib.ServerHandlerOnDescribeCtx) (*base.R
 
 func (me *server) OnSetup(ctx *gortsplib.ServerHandlerOnSetupCtx) (*base.Response, *gortsplib.ServerStream, error) {
 	me.logger.Debugf("SETUP request %+v", ctx)
-	clt := getClient(ctx.Conn)
+	clt, err := getOptionalClient(ctx.Conn)
+	if err != nil {
+		return errNotFound, nil, nil
+	}
 	if clt.stream == nil {
 		return &base.Response{
 			StatusCode:    base.StatusBadRequest,
@@ -99,7 +109,10 @@ func (me *server) OnSetup(ctx *gortsplib.ServerHandlerOnSetupCtx) (*base.Respons
 
 func (me *server) OnPlay(ctx *gortsplib.ServerHandlerOnPlayCtx) (*base.Response, error) {
 	me.logger.Debugf("PLAY request %+v", ctx)
-	clt := getClient(ctx.Conn)
+	clt, err := getOptionalClient(ctx.Conn)
+	if err != nil {
+		return errNotFound, nil
+	}
 	if clt.stream == nil {
 		return &base.Response{
 			StatusCode:    base.StatusBadRequest,
@@ -117,7 +130,7 @@ func (me *server) OnPlay(ctx *gortsplib.ServerHandlerOnPlayCtx) (*base.Response,
 		}, nil
 	}
 	var rng headers.Range
-	err := rng.Unmarshal(rngStr)
+	err = rng.Unmarshal(rngStr)
 	if err != nil {
 		return &base.Response{
 			StatusCode:    base.StatusBadRequest,
@@ -148,7 +161,10 @@ func (me *server) OnGetParameter(ctx *gortsplib.ServerHandlerOnGetParameterCtx) 
 
 func (me *server) OnPause(ctx *gortsplib.ServerHandlerOnPauseCtx) (*base.Response, error) {
 	me.logger.Debugf("PAUSE request %+v", ctx)
-	clt := getClient(ctx.Conn)
+	clt, err := getOptionalClient(ctx.Conn)
+	if err != nil {
+		return errNotFound, nil
+	}
 
 	url := clt.config.URL
 	me.logger.Debugf("Proxying PAUSE request to %s", url.String())
@@ -162,7 +178,10 @@ func (me *server) OnPause(ctx *gortsplib.ServerHandlerOnPauseCtx) (*base.Respons
 
 func (me *server) OnRecord(ctx *gortsplib.ServerHandlerOnRecordCtx) (*base.Response, error) {
 	me.logger.Debugf("RECORD request %+v", ctx)
-	clt := getClient(ctx.Conn)
+	clt, err := getOptionalClient(ctx.Conn)
+	if err != nil {
+		return errNotFound, nil
+	}
 
 	url := clt.config.URL
 	me.logger.Debugf("Proxying RECORD request to %s", url.String())
@@ -176,7 +195,10 @@ func (me *server) OnRecord(ctx *gortsplib.ServerHandlerOnRecordCtx) (*base.Respo
 
 func (me *server) OnAnnounce(ctx *gortsplib.ServerHandlerOnAnnounceCtx) (*base.Response, error) {
 	me.logger.Debugf("ANNOUNCE request %+v", ctx)
-	clt := getClient(ctx.Conn)
+	clt, err := getOptionalClient(ctx.Conn)
+	if err != nil {
+		return errNotFound, nil
+	}
 	if clt.stream == nil {
 		return &base.Response{
 			StatusCode:    base.StatusBadRequest,

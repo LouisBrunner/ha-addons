@@ -3,7 +3,7 @@ name: "Fusion"
 description: "Lightweight self-hosted RSS reader with native OIDC login"
 version: "0.0.1"
 slug: "fusion"
-# image: ghcr.io/louisbrunner/ha-fusion
+image: ghcr.io/louisbrunner/ha-fusion
 url: "https://github.com/LouisBrunner/ha-addons/blob/main/fusion"
 init: false
 arch:

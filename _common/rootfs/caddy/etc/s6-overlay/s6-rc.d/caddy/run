@@ -2,7 +2,7 @@
 # shellcheck shell=bash
 set -eo pipefail
 
-source /etc/s6-overlay/scripts/logging.sh
+source /lib/_funcs.sh
 
 if [[ -f /etc/caddy/setup.sh ]]; then
 	source /etc/caddy/setup.sh

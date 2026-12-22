@@ -13,3 +13,5 @@
 - [Fusion](./fusion): lightweight self-hosted RSS reader with native OIDC login
 - [Dashy](./dashy): self-hosted customizable dashboard/homepage with native OIDC login
 - [Glance](./glance): self-hosted customizable dashboard with OIDC-only login
+- [GoatCounter](./goatcounter): privacy-friendly web analytics with an OIDC-protected dashboard
+- [Rustrak](./rustrak): lightweight Sentry-compatible error tracking with an OIDC-protected dashboard

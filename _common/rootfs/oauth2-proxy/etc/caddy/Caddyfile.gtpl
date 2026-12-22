@@ -3,6 +3,10 @@
 	auto_https off
 	admin off
 	default_bind 0.0.0.0
+	servers {
+		trusted_proxies static 172.30.33.0/24
+		client_ip_headers Cf-Connecting-Ip
+	}
 }
 
 {{ .hostname }}:3000 {

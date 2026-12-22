@@ -1,7 +1,9 @@
 #!/command/with-contenv bashio
 # shellcheck shell=bash
 
-source /bin/validate-hostname.sh
+source /lib/_funcs.sh
+bashio::config.require 'hostname'
+validate_hostname "$(bashio::config 'hostname')"
 
 if bashio::config.has_value 'fever_password'; then
 	fever_username="fever"
@@ -12,7 +14,7 @@ if bashio::config.has_value 'fever_password'; then
 	auth_cookie_hmac="$(printf '%s' "${fever_username}" | openssl dgst -sha256 -hmac "${fever_password}" -r | awk '{print $1}')"
 
 	mkdir -p /etc/caddy/extra-routes.d
-	cp /etc/caddy/fever-route.caddy.disabled /etc/caddy/extra-routes.d/fever.caddy
+	bashio::addon.config | tempio -template /etc/caddy/fever-route.caddy.gtpl -out /etc/caddy/extra-routes.d/fever.caddy
 
 	jq -n --arg cookie "${fever_username}:${auth_cookie_hmac}" '{cookie: $cookie}' \
 		| tempio -template /etc/caddy/extra-headers.d/fever-cookie.caddy.gtpl -out /etc/caddy/extra-headers.d/fever-cookie.caddy

@@ -1,9 +1,15 @@
 # syntax=docker/dockerfile:1
+
+FROM scratch AS common
+#checkov:skip=CKV_DOCKER_4: same behavior as COPY + extraction
+ADD --unpack http://localhost:8787/common.tar.gz /
+
 FROM ghcr.io/0x2e/fusion:1.2.1 AS app
 
 FROM ghcr.io/home-assistant/base:3.23
-RUN apk add --no-cache openssl~3.5.8
+RUN apk add --no-cache openssl~3.5.9
 COPY --from=app /fusion/fusion /usr/bin/fusion
+COPY --from=common /base /
 COPY rootfs /
 CMD ["/run.sh"]
 

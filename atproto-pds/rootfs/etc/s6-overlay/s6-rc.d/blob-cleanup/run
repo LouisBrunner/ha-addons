@@ -2,7 +2,7 @@
 # shellcheck shell=bash
 set -eo pipefail
 
-source /etc/s6-overlay/scripts/logging.sh
+source /lib/_funcs.sh
 
 PDS_BLOBSTORE_DISK_LOCATION=/data/blobs
 TEMPT_DIR="${PDS_BLOBSTORE_DISK_LOCATION}/tempt"

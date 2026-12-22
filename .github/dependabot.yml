@@ -1,6 +1,33 @@
 # yaml-language-server: $schema=https://json.schemastore.org/dependabot-2.0.json
 version: 2
 updates:
+  - package-ecosystem: "gomod"
+    cooldown:
+      default-days: 7
+    directories:
+      - "/"
+      - "/matrix/server"
+    schedule:
+      interval: "weekly"
+    groups:
+      go-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+      go-major:
+        applies-to: version-updates
+        update-types:
+          - "major"
+        patterns:
+          - "*"
+      go-minor:
+        applies-to: version-updates
+        update-types:
+          - "minor"
+          - "patch"
+        patterns:
+          - "*"
+
   - package-ecosystem: "github-actions"
     cooldown:
       default-days: 7
@@ -31,8 +58,18 @@ updates:
       default-days: 7
     directories:
       - "/atproto-pds"
+      - "/caddy"
+      - "/dashy"
+      - "/fusion"
+      - "/glance"
+      - "/goatcounter"
+      - "/matrix"
       - "/rtsp-fixer"
+      - "/rustrak"
+      - "/splitpro"
       - "/tangled-knot"
+      - "/yarr"
+      - "/zot"
     schedule:
       interval: "weekly"
     groups:
