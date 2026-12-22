@@ -1,0 +1,9 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+set -e
+
+source /usr/share/matrix/lib.sh
+
+bashio::log.info "Starting Continuwuity on 0.0.0.0:8008..."
+bashio::log.info "You can now point your proxy/tunnel to http://$(hostname):8008"
+exec s6-setuidgid "${RUN_USER}" /usr/bin/continuwuity -c /run/matrix/continuwuity.toml

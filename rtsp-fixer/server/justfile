@@ -1,0 +1,17 @@
+import '../../go.just'
+
+streams := env("STREAMS", '{"name":"test","url":"rtsp://192.168.0.66:554/onvif1","fix_force_tcp_in_transport":true}')
+port := env("PORT", "6668")
+port_thumbnails := env("PORT_THUMBNAILS", "6669")
+debug := env("DEBUG", "true")
+
+run:
+    STREAMS='{{ streams }}' PORT={{ port }} PORT_THUMBNAILS={{ port_thumbnails }} DEBUG={{ debug }} BASE_FOLDER=./data go run ./cmd/server
+
+vlc-test:
+    vlc --rtsp-tcp --verbose 4 rtsp://:@localhost:{{ port }}/test
+
+staticcheck:
+    go tool staticcheck ./...
+
+check: vet staticcheck

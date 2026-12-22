@@ -2,12 +2,17 @@
 # shellcheck shell=bash
 set -e
 
-source /etc/s6-overlay/scripts/logging.sh
+source /lib/_funcs.sh
 
 mkdir -p /data
 
 export YARR_ADDR=127.0.0.1:7070
 export YARR_DB=/data/yarr.db
+
+if bashio::config.has_value 'fever_password'; then
+	export YARR_AUTH
+	YARR_AUTH="fever:$(bashio::config 'fever_password')"
+fi
 
 if bashio::config.has_value 'base_path'; then
 	YARR_BASE="$(bashio::config 'base_path')"
@@ -16,5 +21,4 @@ if bashio::config.has_value 'base_path'; then
 fi
 
 bashio::log.info "Starting yarr on ${YARR_ADDR}..."
-print_env
 exec yarr

@@ -20,6 +20,7 @@ Login is via OIDC only, set your provider's details below and there's nothing el
 | `oidc.client_secret` | Yes      | OIDC client secret                                                                                              |
 | `oidc.provider_name` | No       | Display name on the login button                                                                                |
 | `base_path`          | No       | Mount yarr under a URL sub-path (e.g. `/rss`) instead of the root                                               |
+| `fever_password`     | No       | Password for Fever-compatible mobile clients, leave unset to disable Fever access (see [Mobile clients](#mobile-clients-fever-api)) |
 | `debug`              | No       | Enable verbose diagnostic logging                                                                               |
 
 Your OIDC provider must support standard auto-discovery.
@@ -30,12 +31,15 @@ Only `3000/tcp` matters, point your reverse proxy/tunnel at it (e.g. `http://{SL
 
 ## Persistent data
 
-| Path                  | Contents                                                                                 |
-| --------------------- | ---------------------------------------------------------------------------------------- |
-| `/data/yarr.db`       | SQLite database (feeds, articles)                                                        |
-| `/data/cookie_secret` | Login session signing key, generated once on first run, losing it just logs everyone out |
+| Path                  | Contents                                                                                                   |
+| --------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `/data/yarr.db`       | SQLite database (feeds, articles)                                                                          |
+| `/data/cookie_secret` | Login session signing key, generated once on first run, losing it just logs everyone out                   |
+
+## Mobile clients (Fever API)
+
+Set `fever_password` to enable Fever-compatible clients (Reeder, Unread, FeedMe), which authenticate per-request with their own username/password instead of OIDC; the username is always `fever`, the password is whatever you set. Enter the hostname, `fever`, and that password into your client's Fever setup screen. Leave `fever_password` unset if you don't need mobile clients — the web UI works the same either way.
 
 ## Limitations
 
 - **No multi-user support**: everyone who logs in shares the same feed list, read/unread state, and settings. For separate feed lists per person, run separate instances.
-- **Mobile RSS clients (Fever API) aren't supported**: apps like Reeder authenticate per-request with their own credentials, which doesn't work with OIDC login. No workaround currently.

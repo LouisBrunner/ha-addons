@@ -1,0 +1,337 @@
+# yaml-language-server: $schema=https://schemas.lbrunner.net/home-assistant/addon-translations.schema.json
+---
+configuration:
+  hostname:
+    name: Hostname
+    description: >-
+      Public hostname the homeserver is reached at, e.g. `matrix.mydomain.com`
+  server_name:
+    name: Server Name (optional)
+    description: >-
+      Domain used in Matrix IDs, e.g. `mydomain.com` for `@you:mydomain.com`, defaults to the hostname and can't be changed once the server has run
+  owner:
+    name: Owner
+    description: >-
+      The admin account, also the only user allowed to use the bridges
+    fields:
+      username:
+        name: Username
+        description: >-
+          Account name without `@` or domain, e.g. `louis`
+      password:
+        name: Password
+        description: >-
+          Used once to create the account, then change it from your Matrix client (not needed with OIDC)
+  allow_registration:
+    name: Allow Registration
+    description: >-
+      Let people create accounts with the registration token below
+  registration_token:
+    name: Registration Token (optional)
+    description: >-
+      Token new users must provide when registering
+  allow_federation:
+    name: Allow Federation
+    description: >-
+      Talk to other Matrix servers, required to chat with people on other servers
+  allow_encryption:
+    name: Allow Encryption
+    description: >-
+      Allow end-to-end encrypted rooms
+  allow_public_room_directory:
+    name: Publish Room Directory
+    description: >-
+      Let other servers list the rooms published on this one
+  upload_max_size_mb:
+    name: Max Upload Size (optional)
+    description: >-
+      Maximum size of an uploaded file in MB
+  oidc:
+    name: OIDC (optional)
+    description: >-
+      Log in through your identity provider, other clients than OAuth-capable ones can't log in once set
+    fields:
+      issuer:
+        name: Issuer URL
+        description: >-
+          Your OIDC provider's issuer URL, e.g. `https://auth.mydomain.com`
+      client_id:
+        name: Client ID
+        description: >-
+          Client ID from the OIDC client created in your provider
+      client_secret:
+        name: Client Secret
+        description: >-
+          Client secret from the OIDC client created in your provider
+      provider_name:
+        name: Provider Display Name
+        description: >-
+          Name shown on the login button
+  bridges:
+    name: Bridges
+    description: >-
+      Chat networks to bridge, each one is off until enabled
+    fields:
+      whatsapp:
+        name: WhatsApp
+        fields:
+          enabled:
+            name: Enable
+            description: >-
+              Bridge WhatsApp
+          url_previews:
+            name: URL Previews
+            description: >-
+              Send link previews with messages
+          enable_status_broadcast:
+            name: Status Broadcast
+            description: >-
+              Bridge WhatsApp statuses into a room
+          history_sync:
+            name: History Sync
+            description: >-
+              How much history is fetched after login
+            fields:
+              max_initial_conversations:
+                name: Max Conversations
+                description: >-
+                  Number of conversations to create rooms for, `-1` for all
+              request_full_sync:
+                name: Request Full Sync
+                description: >-
+                  Ask the phone for more history than the default
+      signal:
+        name: Signal
+        fields:
+          enabled:
+            name: Enable
+            description: >-
+              Bridge Signal
+          device_name:
+            name: Device Name
+            description: >-
+              Name shown in Signal's linked devices
+          use_contact_avatars:
+            name: Contact Avatars
+            description: >-
+              Prefer the avatars from your phone's contacts
+          sync_contacts_on_startup:
+            name: Sync Contacts
+            description: >-
+              Refresh contacts every time the bridge starts
+      telegram:
+        name: Telegram
+        fields:
+          enabled:
+            name: Enable
+            description: >-
+              Bridge Telegram
+          api_id:
+            name: API ID
+            description: >-
+              From https://my.telegram.org/apps, required
+          api_hash:
+            name: API Hash
+            description: >-
+              From https://my.telegram.org/apps, required
+          sync:
+            name: Chat Sync
+            description: >-
+              How many chats are synced on login
+            fields:
+              create_limit:
+                name: Rooms to Create
+                description: >-
+                  Number of most recent chats to create rooms for, `-1` for all
+              update_limit:
+                name: Chats to Check
+                description: >-
+                  Number of most recent chats to look at, `-1` for all
+      messenger:
+        name: Facebook Messenger
+        fields:
+          enabled:
+            name: Enable
+            description: >-
+              Bridge Facebook Messenger
+          proxy:
+            name: Proxy
+            description: >-
+              Proxy URL used to reach Meta, e.g. `socks5://host:1080`
+      instagram:
+        name: Instagram
+        fields:
+          enabled:
+            name: Enable
+            description: >-
+              Bridge Instagram direct messages
+          proxy:
+            name: Proxy
+            description: >-
+              Proxy URL used to reach Meta, e.g. `socks5://host:1080`
+      twitter:
+        name: X (Twitter)
+        fields:
+          enabled:
+            name: Enable
+            description: >-
+              Bridge X direct messages
+          x:
+            name: Use "X" Branding
+            description: >-
+              Say "X" instead of "Twitter" in bridge messages
+          conversation_sync_limit:
+            name: Conversation Sync Limit
+            description: >-
+              Number of conversations to create rooms for on login
+      linkedin:
+        name: LinkedIn
+        fields:
+          enabled:
+            name: Enable
+            description: >-
+              Bridge LinkedIn messaging
+          sync:
+            name: Chat Sync
+            description: >-
+              How many chats are synced on login
+            fields:
+              create_limit:
+                name: Rooms to Create
+                description: >-
+                  Number of most recent chats to create rooms for
+              update_limit:
+                name: Chats to Check
+                description: >-
+                  Number of most recent chats to look at, `0` for all
+      discord:
+        name: Discord
+        fields:
+          enabled:
+            name: Enable
+            description: >-
+              Bridge Discord
+          mute_channels_on_create:
+            name: Mute New Channels
+            description: >-
+              Mute channels when their room is first created
+          forbid_dming_strangers:
+            name: Forbid DMing Strangers
+            description: >-
+              Refuse to start a DM with someone you don't share a server with
+      irc:
+        name: IRC
+        description: >-
+          Early-stage bridge, no message history while the add-on is down
+        fields:
+          enabled:
+            name: Enable
+            description: >-
+              Bridge IRC
+          networks:
+            name: Networks
+            description: >-
+              IRC networks you can log in to, replaces the built-in list when not empty
+            fields:
+              id:
+                name: ID
+                description: >-
+                  Short name of the network, e.g. `libera`
+              displayname:
+                name: Display Name
+                description: >-
+                  Name shown in Matrix, e.g. `Libera.Chat`
+              address:
+                name: Address
+                description: >-
+                  Server and port, e.g. `irc.libera.chat:6697`
+              tls:
+                name: TLS
+                description: >-
+                  Connect over TLS
+              ctcp:
+                name: CTCP
+                description: >-
+                  Answer CTCP requests
+      acp:
+        name: ACP Agents
+        description: >-
+          Chat with Agent Client Protocol agents (Claude Code, Gemini CLI, ...) from Matrix
+        fields:
+          enabled:
+            name: Enable
+            description: >-
+              Bridge ACP agents
+          edit_interval_ms:
+            name: Edit Interval
+            description: >-
+              Minimum delay in ms between updates of a message being streamed
+          permission_timeout_s:
+            name: Permission Timeout
+            description: >-
+              Seconds before an unanswered permission request is refused
+          agents:
+            name: Agents
+            description: >-
+              Agents to connect to, each one shows up as a contact
+            fields:
+              id:
+                name: ID
+                description: >-
+                  Short name of the agent, e.g. `claude`
+              name:
+                name: Name
+                description: >-
+                  Name shown in Matrix
+              transport:
+                name: Transport
+                description: >-
+                  `websocket` reaches a remote agent, `stdio` starts a command inside this add-on
+              url:
+                name: URL
+                description: >-
+                  WebSocket URL of the agent, e.g. `wss://agent.mydomain.com/acp`
+              headers:
+                name: Headers
+                description: >-
+                  HTTP headers sent when connecting, e.g. `Authorization`
+                fields:
+                  name:
+                    name: Name
+                    description: >-
+                      Header name
+                  value:
+                    name: Value
+                    description: >-
+                      Header value
+              command:
+                name: Command
+                description: >-
+                  Program to start, e.g. `ssh`
+              args:
+                name: Arguments
+                description: >-
+                  Arguments of the command
+              env:
+                name: Environment
+                description: >-
+                  Environment variables of the command
+                fields:
+                  name:
+                    name: Name
+                    description: >-
+                      Variable name
+                  value:
+                    name: Value
+                    description: >-
+                      Variable value
+              cwd:
+                name: Working Directory
+                description: >-
+                  Directory the agent works in
+  debug:
+    name: Debug Mode
+    description: >-
+      Enable verbose diagnostic logging
+network:
+  8008/tcp: Matrix (HTTP)

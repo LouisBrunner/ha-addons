@@ -72,7 +72,8 @@ jobs:
     uses: LouisBrunner/.github/.github/workflows/lint-go.yml@main
     with:
       go-version-file: ${{ matrix.path }}/server/go.mod
-      run: make vet -C ${{ matrix.path }}/server
+      working-directory: ${{ matrix.path }}/server
+      run: just check
 
   vet-sh:
     name: Vet add-on ${{ matrix.path }} (sh)

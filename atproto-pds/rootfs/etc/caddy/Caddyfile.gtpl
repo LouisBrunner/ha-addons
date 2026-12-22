@@ -9,6 +9,21 @@
   log matched {
   }
 
+  @manage path /account/manage /account/manage/*
+  uri @manage strip_prefix /account
+
+  rate_limit {
+    zone manage_create_app_password {
+      match {
+        method POST
+        path /manage/*/app-passwords
+      }
+      key {http.request.header.CF-Connecting-IP}
+      window 1m
+      events 5
+    }
+  }
+
   {{- if .gatekeeper.enabled }}
   @gatekeeper {
     path /xrpc/com.atproto.server.getSession
@@ -28,10 +43,6 @@
       header_up X-Real-IP {http.request.header.CF-Connecting-IP}
     }
   }
-  {{- end }}
-
-  {{- if .customize.enabled }}
-  import /share/{{ .customize.caddyfile_filename }}
   {{- end }}
 
   reverse_proxy http://127.0.0.1:3001 {

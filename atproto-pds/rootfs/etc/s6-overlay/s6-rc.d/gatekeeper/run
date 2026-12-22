@@ -2,7 +2,7 @@
 # shellcheck shell=bash
 set -e
 
-source /etc/s6-overlay/scripts/logging.sh
+source /lib/_funcs.sh
 source /etc/s6-overlay/scripts/common.sh
 
 SECRETS_FILE=/data/secrets.gatekeeper.env
@@ -52,5 +52,4 @@ export GATEKEEPER_REQUEST_LOGGING=true
 # GATEKEEPER_CREATE_ACCOUNT_BURST
 
 bashio::log.info "Starting Gatekeeper on port ${GATEKEEPER_PORT}..."
-print_env
 exec /usr/local/bin/pds_gatekeeper

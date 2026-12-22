@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://schemas.lbrunner.net/home-assistant/addon-config.schema.json
 name: "AT Protocol PDS"
 description: "Self-hosted AT Protocol Personal Data Server for Bluesky and the Atmosphere"
-version: "0.0.4"
+version: "0.0.5"
 slug: "atproto-pds"
 url: "https://github.com/LouisBrunner/ha-addons/blob/main/atproto-pds"
 image: ghcr.io/louisbrunner/ha-atproto-pds
@@ -14,22 +14,66 @@ options:
   admin_password: ""
   smtp_url: ""
   invite_required: true
+  contact_email: ""
+  relays:
+    - "https://bsky.network"
+  blob_upload_limit_megabytes: 100
+  plc_url: "https://plc.directory"
+  app_view:
+    url: "https://api.bsky.app"
+    did: "did:web:api.bsky.app"
+  report_service:
+    url: "https://mod.bsky.app"
+    did: "did:plc:ar7c4by46qjdydhdevvrndac"
+  privacy_policy_url: ""
+  terms_of_service_url: ""
+  rate_limits:
+    enabled: true
+    bypass_key: ""
+    bypass_ips: []
+  repo_imports:
+    enabled: false
+    max_size_megabytes: 0
+  service_handle_domains: []
+  oauth_trusted_clients: []
+  password_login: false
+  extra_management_page: false
   gatekeeper:
     enabled: true
     captcha:
       enabled: false
     only_migrations: false
-  customize:
-    enabled: false
-    caddyfile_filename: pds.caddyfile
   debug: false
 schema:
-  hostname: str
+  hostname: "match(^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$)"
   admin_password: password
   smtp_url: password
   smtp_from: str?
   invite_required: bool?
-  recovery_did_key: str?
+  contact_email: email
+  relays: ["url"]
+  blob_upload_limit_megabytes: int(1,)?
+  plc_url: url?
+  app_view:
+    url: url?
+    did: "match(^did:[a-z0-9]+:.+$)?"
+  report_service:
+    url: url?
+    did: "match(^did:[a-z0-9]+:.+$)?"
+  privacy_policy_url: url?
+  terms_of_service_url: url?
+  rate_limits:
+    enabled: bool?
+    bypass_key: password?
+    bypass_ips: ["match(^[0-9a-fA-F.:]+$)"]
+  repo_imports:
+    enabled: bool?
+    max_size_megabytes: int(0,)?
+  service_handle_domains: ["match(^\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$)"]
+  oauth_trusted_clients: ["url"]
+  password_login: bool?
+  extra_management_page: bool?
+  recovery_did_key: "match(^did:[a-z0-9]+:.+$)?"
   gatekeeper:
     enabled: bool?
     captcha:
@@ -37,11 +81,6 @@ schema:
       hcaptcha_site_key: str?
       hcaptcha_secret_key: password?
     only_migrations: bool?
-  customize:
-    enabled: bool?
-    caddyfile_filename: str?
   debug: bool?
 ports:
   3000/tcp: null
-map:
-  - share

@@ -1,0 +1,11 @@
+import '../../go.just'
+
+export GOFLAGS := "-tags=goolm"
+
+staticcheck:
+    go tool staticcheck ./...
+
+test:
+    go test ./...
+
+check: vet staticcheck

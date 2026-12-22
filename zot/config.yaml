@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://schemas.lbrunner.net/home-assistant/addon-config.schema.json
 name: "Zot"
 description: "Self-hosted OCI/Docker container registry with a web UI (Zot + ZUI)"
-version: "0.0.1"
+version: "0.0.3"
 slug: "zot"
 url: "https://github.com/LouisBrunner/ha-addons/blob/main/zot"
 image: ghcr.io/louisbrunner/ha-zot
@@ -57,77 +57,77 @@ options:
   sync: []
   debug: false
 schema:
-  external_url: str
-  blob_upload_timeout: str?
+  external_url: url
+  blob_upload_timeout: "match(^[0-9]+(ns|us|µs|ms|s|m|h)([0-9]+(ns|us|µs|ms|s|m|h))*$)?"
   oidc:
-    issuer: str
-    client_id: str
+    issuer: url
+    client_id: "match(^[A-Za-z0-9_.:-]+$)"
     client_secret: password
     provider_name: str?
-    username_claim: str?
+    username_claim: "match(^[a-zA-Z0-9_.]+$)?"
     admin_identities:
-      - str
+      - "match(^[A-Za-z0-9_.@-]+$)"
     admin_groups:
-      - str
+      - "match(^[A-Za-z0-9_.-]+$)"
   anonymous_read: bool?
   readonly_groups:
-    - str
+    - "match(^[A-Za-z0-9_.-]+$)"
   readonly_identities:
-    - str
+    - "match(^[A-Za-z0-9_.@-]+$)"
   repositories:
-    - pattern: str
+    - pattern: "match(^[a-zA-Z0-9*_./-]+$)"
       readonly_identities:
-        - str
+        - "match(^[A-Za-z0-9_.@-]+$)"
       readonly_groups:
-        - str
+        - "match(^[A-Za-z0-9_.-]+$)"
       anonymous_read: bool?
   storage:
     gc: bool?
-    gc_delay: str?
+    gc_delay: "match(^[0-9]+(ns|us|µs|ms|s|m|h)([0-9]+(ns|us|µs|ms|s|m|h))*$)?"
     dedupe: bool?
     retention:
       enabled: bool?
-      delay: str?
+      delay: "match(^[0-9]+(ns|us|µs|ms|s|m|h)([0-9]+(ns|us|µs|ms|s|m|h))*$)?"
       policies:
         - repositories:
-            - str
+            - "match(^[a-zA-Z0-9*_./-]+$)"
           delete_referrers: bool?
           delete_untagged: bool?
           keep_tags:
             - patterns:
-                - str
-              pulled_within: str?
-              pushed_within: str?
+                - "match(^[a-zA-Z0-9*_.-]+$)"
+              pulled_within: "match(^[0-9]+(ns|us|µs|ms|s|m|h)([0-9]+(ns|us|µs|ms|s|m|h))*$)?"
+              pushed_within: "match(^[0-9]+(ns|us|µs|ms|s|m|h)([0-9]+(ns|us|µs|ms|s|m|h))*$)?"
               most_recently_pushed_count: int?
   metrics_enabled: bool?
   cve:
     enabled: bool?
-    update_interval: str?
+    update_interval: "match(^[0-9]+(ns|us|µs|ms|s|m|h)([0-9]+(ns|us|µs|ms|s|m|h))*$)?"
   rate_limit:
     enabled: bool?
     requests_per_second: int?
     per_method:
-      - method: str
+      - method: "match(^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$)"
         requests_per_second: int
   webhooks:
-    - url: str
-      username: str?
+    - url: url
+      username: "match(^[A-Za-z0-9_.@-]+$)?"
       password: password?
       token: password?
   lint:
     enabled: bool?
     mandatory_annotations:
-      - str
+      - "match(^[a-zA-Z0-9_.-]+$)"
   scrub:
     enabled: bool?
-    interval: str?
+    interval: "match(^[0-9]+(ns|us|µs|ms|s|m|h)([0-9]+(ns|us|µs|ms|s|m|h))*$)?"
   sync:
-    - url: str
+    - url: url
       on_demand: bool?
-      poll_interval: str?
-      content_prefix: str?
-      content_destination: str?
-      username: str?
+      poll_interval: "match(^[0-9]+(ns|us|µs|ms|s|m|h)([0-9]+(ns|us|µs|ms|s|m|h))*$)?"
+      content_prefix: "match(^/[a-zA-Z0-9/_.-]*$)?"
+      content_destination: "match(^/[a-zA-Z0-9/_.-]*$)?"
+      username: "match(^[A-Za-z0-9_.@-]+$)?"
       password: password?
   debug: bool?
 ports:

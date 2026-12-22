@@ -1,0 +1,12 @@
+port := env("PORT", "8787")
+dist := "dist"
+
+tarball:
+    mkdir -p {{ dist }}
+    COPYFILE_DISABLE=1 tar czf {{ dist }}/common.tar.gz -C rootfs .
+
+serve: tarball
+    python3 -m http.server {{ port }} --directory {{ dist }}
+
+clean:
+    mv {{ dist }} ~/.Trash/{{ dist }}-$(date +%s)
