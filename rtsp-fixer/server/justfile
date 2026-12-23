@@ -1,12 +1,15 @@
 import '../../go.just'
 
-streams := env("STREAMS", '{"name":"test","url":"rtsp://192.168.0.66:554/onvif1","fix_force_tcp_in_transport":true}')
-port := env("PORT", "6668")
-port_thumbnails := env("PORT_THUMBNAILS", "6669")
-debug := env("DEBUG", "true")
+default-port := "6668"
+default-streams := '{"name":"test","url":"rtsp://192.168.0.66:554/onvif1","fix_force_tcp_in_transport":true}'
 
-run:
-    STREAMS='{{ streams }}' PORT={{ port }} PORT_THUMBNAILS={{ port_thumbnails }} DEBUG={{ debug }} BASE_FOLDER=./data go run ./cmd/server
+[arg("debug", long)]
+[arg("port", long)]
+[arg("streams", long)]
+[arg("thumbnails", long)]
+run debug="true" port=default-port thumbnails="6669" streams=default-streams:
+    STREAMS='{{ streams }}' PORT={{ port }} PORT_THUMBNAILS={{ thumbnails }} DEBUG={{ debug }} BASE_FOLDER=./data go run ./cmd/server
 
-vlc-test:
+[arg("port", long)]
+vlc-test port=default-port:
     vlc --rtsp-tcp --verbose 4 rtsp://:@localhost:{{ port }}/test

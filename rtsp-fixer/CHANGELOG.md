@@ -1,9 +1,5 @@
 # Releases
 
-## 0.0.13
-
-Update Go, the RTSP library and the base image to fix known vulnerabilities.
-
 ## 0.0.12
 
 Restrict `streams[].name` to a safe identifier format.

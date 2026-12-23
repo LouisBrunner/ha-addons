@@ -1,11 +1,10 @@
 import 'go.just'
 set default-list
 
-jobs := "3"
-
 check-all: (check "./... ./_common/testhelpers")
 
-test addon="..." *flags:
+[arg("jobs", long)]
+test addon="..." jobs="3" *flags:
     go test -p {{ jobs }} -parallel {{ jobs }} -timeout 90m ./{{ addon }} {{ flags }}
 
 setup target:
@@ -31,19 +30,37 @@ logs:
 
 [private]
 _rebuild target:
-    #!/usr/bin/env bash
-    set -euo pipefail
+    #!/bin/zsh -euo pipefail
+
     case "${HOT_CHANGED_FILES:-}" in
-        *config.yaml*) script="bash _common/reset-cache.sh {{ target }}" ;;
+        *config.yaml*) script="just reset-cache {{ target }}" ;;
         *) script="ha apps rebuild --force local_{{ target }} && ha apps start local_{{ target }}" ;;
     esac
     docker compose exec -T devcontainer bash -c "$script"
 
+[private]
+_reset-cache target:
+    #!/bin/zsh -euo pipefail
+
+    slug="local_{{ target }}"
+    jq --arg slug "${slug}" '.user[$slug].version = "0.0.0"' /mnt/supervisor/apps.json >/tmp/apps.json.new
+    mv /tmp/apps.json.new /mnt/supervisor/apps.json
+
+    ha supervisor restart >/dev/null
+
+    for _ in $(seq 1 10); do
+    	ha apps update "${slug}" >/dev/null 2>&1 && exit 0
+    	sleep 1
+    done
+
+    echo "reset-cache: gave up waiting for 'ha apps update ${slug}' to succeed" >&2
+    exit 1
+
 [positional-arguments]
 [private]
 _local-image target +command:
-    #!/usr/bin/env bash
-    set -euo pipefail
+    #!/bin/zsh -euo pipefail
+
     config="$1/config.yaml"
     trap 'sed -i "" "s/^#image:/image:/" "$config"' EXIT
     trap 'exit 130' INT TERM HUP
