@@ -7,6 +7,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
 
@@ -273,6 +274,23 @@ subdomains:
 			require.Equal(t, tc.want, result{Status: status, Added: headers.Get("X-Added"), Body: body, Stored: stored == 0})
 		})
 	}
+}
+
+func TestCaddyPersistence(t *testing.T) {
+	const options = `
+base_domain: example.com
+email: admin@example.com
+local_certs: true
+subdomains:
+  - name: app
+    upstream: app.internal:8080
+`
+	inst := testhelpers.New(t).Run(t, options)
+
+	require.Eventually(t, func() bool {
+		status, _ := inst.Exec("test", "-d", "/data/caddy/certificates/local/app.example.com")
+		return status == 0
+	}, 10*time.Second, 100*time.Millisecond)
 }
 
 func TestCaddyConfig(t *testing.T) {

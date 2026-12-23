@@ -9,6 +9,7 @@ FROM ghcr.io/home-assistant/base:3.24-2026.11.1
 RUN apk add --no-cache jq~1.8.2
 COPY --from=builder /usr/bin/caddy /usr/bin/caddy
 COPY rootfs /
+ENV XDG_DATA_HOME=/data
 
 ARG BUILD_VERSION
 LABEL \
