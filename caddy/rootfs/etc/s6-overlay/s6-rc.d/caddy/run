@@ -9,12 +9,13 @@ fi
 bashio::config.require 'base_domain'
 bashio::config.require 'email'
 
+if bashio::config.has_value 'cloudflare_api_token'; then
+	CLOUDFLARE_API_TOKEN="$(bashio::config 'cloudflare_api_token')"
+	export CLOUDFLARE_API_TOKEN
+fi
+
 bashio::log.info "Generating Caddyfile from template"
-extra_vars="${CADDY_EXTRA_VARS:-}"
-[[ -z "${extra_vars}" ]] && extra_vars="{}"
-bashio::addon.config \
-	| jq --argjson extra "${extra_vars}" '. * $extra' \
-	| tempio -template /etc/caddy/Caddyfile.gtpl -out /etc/caddy/Caddyfile
+bashio::addon.config | tempio -template /etc/caddy/Caddyfile.gtpl -out /etc/caddy/Caddyfile
 bashio::log.debug "Caddyfile: $(cat /etc/caddy/Caddyfile)"
 
 bashio::log.info "Starting Caddy..."

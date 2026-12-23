@@ -7,12 +7,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/bluenviron/gortsplib/v4"
-	"github.com/bluenviron/gortsplib/v4/pkg/base"
-	"github.com/bluenviron/gortsplib/v4/pkg/description"
-	"github.com/bluenviron/gortsplib/v4/pkg/format"
-	"github.com/bluenviron/gortsplib/v4/pkg/format/rtph264"
-	"github.com/bluenviron/gortsplib/v4/pkg/headers"
+	"github.com/bluenviron/gortsplib/v5"
+	"github.com/bluenviron/gortsplib/v5/pkg/base"
+	"github.com/bluenviron/gortsplib/v5/pkg/description"
+	"github.com/bluenviron/gortsplib/v5/pkg/format"
+	"github.com/bluenviron/gortsplib/v5/pkg/format/rtph264"
+	"github.com/bluenviron/gortsplib/v5/pkg/headers"
 	"github.com/pion/rtcp"
 	"github.com/pion/rtp"
 )
@@ -67,7 +67,7 @@ func (me *server) createClientFor(path string) (*client, error) {
 	clt.clt.OnTransportSwitch = clt.onTransportSwitch
 	clt.clt.OnPacketsLost = clt.onPacketsLost
 	clt.clt.OnDecodeError = clt.onDecodeError
-	err := clt.clt.Start2()
+	err := clt.clt.Start()
 	if err != nil {
 		return nil, err
 	}

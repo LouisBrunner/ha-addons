@@ -5,7 +5,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"strings"
 	"sync"
 	"testing"
 
@@ -18,6 +17,14 @@ type Addon struct {
 	dir    string
 	config addonConfig
 	image  string
+	files  map[string]string
+}
+
+// WithFiles returns the add-on with extra files, given as path to content, written in its container before it starts.
+func (me *Addon) WithFiles(files map[string]string) *Addon {
+	clone := *me
+	clone.files = files
+	return &clone
 }
 
 type addonConfig struct {
@@ -70,32 +77,8 @@ func New(t *testing.T) *Addon {
 }
 
 func (me *Addon) build(t *testing.T) error {
-	ctxDir, err := os.MkdirTemp("", "addon-build-")
-	if err != nil {
-		return err
-	}
-	defer os.RemoveAll(ctxDir)
-	err = copyTree(me.dir, ctxDir)
-	if err != nil {
-		return err
-	}
-	common := filepath.Join(repoRoot(me.dir), "_common", "rootfs")
-	err = writeTarball(common, filepath.Join(ctxDir, "common.tar.gz"))
-	if err != nil {
-		return err
-	}
-	dockerfile := filepath.Join(ctxDir, "Dockerfile")
-	raw, err := os.ReadFile(dockerfile)
-	if err != nil {
-		return err
-	}
-	patched := strings.ReplaceAll(string(raw), "ADD --unpack http://localhost:8787/common.tar.gz /", "ADD common.tar.gz /")
-	err = os.WriteFile(dockerfile, []byte(patched), 0o644)
-	if err != nil {
-		return err
-	}
 	cmd := exec.CommandContext(t.Context(), "docker", "buildx", "build", "--load",
-		"--build-arg", "BUILD_VERSION="+me.config.Version, "-t", me.image, ctxDir)
+		"--build-arg", "BUILD_VERSION="+me.config.Version, "-t", me.image, me.dir)
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		log := string(out)

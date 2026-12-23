@@ -3,10 +3,13 @@
 	{{ if .debug }}
 	debug
 	{{ end }}
+	{{ if .local_certs }}
+	local_certs
+	{{ end }}
 	admin off
 	{{ if .cloudflare_api_token }}
-	acme_dns cloudflare {{ .cloudflare_api_token }}
-  {{ end }}
+	acme_dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+	{{ end }}
 	servers {
 		timeouts {
 			read_header 60s
@@ -21,8 +24,7 @@
 		client_ip_headers {{ range .client_ip_headers }}{{ . }} {{ end }}
 		{{ end }}
 	}
-
-	// TODO: allow importing file if exist
+	import /config/global.d/*.caddy
 }
 
 {{ $hardening := .hardening }}
@@ -32,7 +34,7 @@
 		{{ range $hardening.block_scanner_probes }}
 		path {{ . }}
 		{{ end }}
-	  // TODO: allow importing file if exist
+		import /config/probes.d/*.caddy
 	}
 	respond @probe 403
 }
@@ -44,8 +46,6 @@
 {{ $body_size := $max_body_size }}
 {{ if hasKey . "max_body_size_megabytes" }}{{ $body_size = .max_body_size_megabytes }}{{ end }}
 {{ .name }}.{{ $base_domain }} {
-	// TODO: allow importing file if exist
-
 	log
 	{{ if $hardening.block_scanner_probes }}
 	import block_probes
@@ -84,6 +84,7 @@
 		Cache-Control "no-store"
 		{{ end }}
 	}
+	import /config/sites.d/{{ .name }}/*.caddy
 	reverse_proxy {{ .upstream }}
 }
 {{ end }}
@@ -96,4 +97,4 @@
 	respond 421
 }
 
-// TODO: allow importing file if exist
+import /config/extra.d/*.caddy

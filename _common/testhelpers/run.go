@@ -92,6 +92,13 @@ func (me *Addon) start(t *testing.T, optionsYAML []string, strategy wait.Strateg
 		},
 		WaitingFor: strategy,
 	}
+	for path, content := range me.files {
+		req.Files = append(req.Files, testcontainers.ContainerFile{
+			Reader:            strings.NewReader(content),
+			ContainerFilePath: path,
+			FileMode:          0o644,
+		})
+	}
 	c, err := testcontainers.GenericContainer(t.Context(), testcontainers.GenericContainerRequest{ContainerRequest: req, Started: true})
 	testcontainers.CleanupContainer(t, c)
 	inst := &Instance{t: t, container: c}
@@ -178,11 +185,6 @@ func (me *Instance) Get(port, path string) (int, string) {
 	return status, body
 }
 
-func (me *Instance) GetHost(port, host, path string) (int, http.Header, string) {
-	me.t.Helper()
-	return me.Do(Request{Port: port, Host: host, Path: path})
-}
-
 // Request describes an HTTP call to a container port; Scheme defaults to http and TLS certificates are not verified.
 type Request struct {
 	Method string
@@ -205,8 +207,9 @@ func (me *Instance) Do(r Request) (int, http.Header, string) {
 		Timeout:       requestTimeout,
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 		Transport: &http.Transport{
-			DisableKeepAlives: true,
-			TLSClientConfig:   &tls.Config{InsecureSkipVerify: true, ServerName: r.Host},
+			DisableKeepAlives:     true,
+			ExpectContinueTimeout: requestTimeout,
+			TLSClientConfig:       &tls.Config{InsecureSkipVerify: true, ServerName: r.Host},
 		},
 	}
 	req, err := http.NewRequestWithContext(me.t.Context(), r.Method, r.Scheme+"://"+me.Address(r.Port)+r.Path, strings.NewReader(r.Body))
@@ -215,6 +218,9 @@ func (me *Instance) Do(r Request) (int, http.Header, string) {
 	}
 	if r.Host != "" {
 		req.Host = r.Host
+	}
+	if r.Body != "" {
+		req.Header.Set("Expect", "100-continue")
 	}
 	resp, err := client.Do(req)
 	if err != nil {

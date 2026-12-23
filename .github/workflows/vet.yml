@@ -73,7 +73,6 @@ jobs:
     with:
       go-version-file: ${{ matrix.path }}/server/go.mod
       working-directory: ${{ matrix.path }}/server
-      run: just check
 
   vet-sh:
     name: Vet add-on ${{ matrix.path }} (sh)

@@ -154,7 +154,7 @@ hardening:
 			options: "max_body_size_megabytes: 1",
 			request: post(strings.Repeat("x", 2*megabyte)),
 			repeat:  1,
-			want:    result{Status: http.StatusRequestEntityTooLarge, Hits: 1},
+			want:    result{Status: http.StatusRequestEntityTooLarge},
 		},
 		{
 			name:    "body within limit",
@@ -202,6 +202,75 @@ subdomains:
 			got.Hits = hits.Load()
 			got.Other = other.Load()
 			require.Equal(t, tc.want, got)
+		})
+	}
+}
+
+func TestCaddySnippets(t *testing.T) {
+	const options = `
+base_domain: example.com
+email: admin@example.com
+local_certs: true
+subdomains:
+  - name: app
+    upstream: {{ .Upstream }}
+`
+	type result struct {
+		Status int
+		Added  string
+		Body   string
+		Stored bool
+	}
+	get := func(host, path string) testhelpers.Request {
+		return testhelpers.Request{Scheme: "https", Port: httpsPort, Host: host, Path: path}
+	}
+
+	cases := []struct {
+		name    string
+		files   map[string]string
+		request testhelpers.Request
+		want    result
+	}{
+		{
+			name:    "global options",
+			files:   map[string]string{"/config/global.d/a.caddy": "storage file_system /tmp/storage\n"},
+			request: get(site, "/"),
+			want:    result{Status: http.StatusOK, Body: "hello from upstream", Stored: true},
+		},
+		{
+			name:    "probe matcher",
+			files:   map[string]string{"/config/probes.d/a.caddy": "method POST\n"},
+			request: get(site, "/leak.env"),
+			want:    result{Status: http.StatusOK, Body: "hello from upstream"},
+		},
+		{
+			name:    "site of its subdomain",
+			files:   map[string]string{"/config/sites.d/app/a.caddy": "header X-Added yes\n"},
+			request: get(site, "/"),
+			want:    result{Status: http.StatusOK, Added: "yes", Body: "hello from upstream"},
+		},
+		{
+			name:    "site of another subdomain",
+			files:   map[string]string{"/config/sites.d/other/a.caddy": "header X-Added yes\n"},
+			request: get(site, "/"),
+			want:    result{Status: http.StatusOK, Body: "hello from upstream"},
+		},
+		{
+			name:    "extra site",
+			files:   map[string]string{"/config/extra.d/a.caddy": "extra.example.com {\n\trespond extra\n}\n"},
+			request: get("extra.example.com", "/"),
+			want:    result{Status: http.StatusOK, Body: "extra"},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var hits atomic.Int32
+			data := struct{ Upstream string }{newUpstream(t, &hits)}
+			inst := testhelpers.New(t).WithFiles(tc.files).Run(t, testhelpers.Render(t, options, data))
+
+			status, headers, body := inst.Do(tc.request)
+			stored, _ := inst.Exec("test", "-d", "/tmp/storage")
+			require.Equal(t, tc.want, result{Status: status, Added: headers.Get("X-Added"), Body: body, Stored: stored == 0})
 		})
 	}
 }

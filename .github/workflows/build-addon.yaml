@@ -88,11 +88,9 @@ jobs:
           persist-credentials: false
 
       - name: Build image
-        uses: $/.github/actions/build-image
+        uses: home-assistant/builder/actions/build-image@2026.09.0
         with:
           arch: ${{ matrix.arch }}
-          build-contexts: |
-            common=./_common/rootfs
           cache-gha-scope: ${{ inputs.addon }}-${{ matrix.arch }}
           container-registry-password: ${{ secrets.GITHUB_TOKEN }}
           context: "./${{ inputs.addon }}"

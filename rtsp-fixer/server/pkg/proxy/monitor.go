@@ -5,8 +5,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/bluenviron/gortsplib/v4"
-	"github.com/bluenviron/gortsplib/v4/pkg/base"
+	"github.com/bluenviron/gortsplib/v5"
+	"github.com/bluenviron/gortsplib/v5/pkg/base"
 )
 
 type pubSub struct {
@@ -78,7 +78,7 @@ func (me *server) probeUpstream(path string, cfg *StreamConfig) {
 		ReadTimeout:  connTimeout,
 		WriteTimeout: connTimeout,
 	}
-	err := probe.Start2()
+	err := probe.Start()
 	if err != nil {
 		me.updateConnErr(path, err)
 		return

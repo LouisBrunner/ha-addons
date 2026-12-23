@@ -6,6 +6,8 @@ slug: "caddy"
 image: ghcr.io/louisbrunner/ha-caddy
 url: "https://github.com/LouisBrunner/ha-addons/blob/main/caddy"
 init: false
+map:
+  - addon_config:ro
 arch:
   - aarch64
   - amd64
@@ -14,7 +16,12 @@ options:
   email: ""
   max_body_size_megabytes: 16
   subdomains: []
+  trusted_proxies:
+    - 172.30.33.0/24
+  client_ip_headers:
+    - Cf-Connecting-Ip
   hardening:
+    frame_busting: true
     hsts:
       max_age_seconds: 63072000
       include_subdomains: true
@@ -62,7 +69,11 @@ schema:
       upstream: "match(^[a-zA-Z0-9.-]+(:[0-9]{1,5})?$)"
       max_body_size_megabytes: int(0,)?
       no_store: bool?
+  trusted_proxies: ["match(^(private_ranges|[0-9a-fA-F.:]+(/[0-9]{1,3})?)$)"]
+  client_ip_headers: ["match(^[A-Za-z0-9-]+$)"]
+  cloudflare_api_token: password?
   hardening:
+    frame_busting: bool?
     hsts:
       max_age_seconds: int(0,)?
       include_subdomains: bool?

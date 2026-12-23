@@ -17,6 +17,9 @@ or unreachable, only requests to that site fail — every other site keeps worki
 | `max_body_size_megabytes` | No       | Default request body size cap applied to every subdomain, `0` = unlimited (default: `16`)                  |
 | `subdomains`              | No       | List of reverse-proxied sites, see below                                                                   |
 | `hardening.*`             | No       | Baseline protections applied to every subdomain, see below                                                 |
+| `trusted_proxies`         | No       | Proxies allowed to set the client IP (default: `172.30.33.0/24`, the add-on network)                       |
+| `client_ip_headers`       | No       | Headers they set it in (default: `Cf-Connecting-Ip`)                                                       |
+| `cloudflare_api_token`    | No       | Cloudflare token, issues certificates via DNS-01 instead                                                   |
 | `local_certs`             | No       | Use Caddy's own local CA instead of Let's Encrypt/ZeroSSL, for testing without a publicly reachable domain |
 | `debug`                   | No       | Enable verbose Caddy logging                                                                               |
 
@@ -43,19 +46,33 @@ Each `subdomains` entry is:
 | `no_store`                | No       | Send `Cache-Control: no-store` on every response from this site          |
 
 Each entry is a plain reverse proxy: one hostname to one upstream, with the baseline
-hardening below always applied.
+hardening below applied.
 
 Certificates are issued via HTTP-01 (port 80) or TLS-ALPN (port 443), whichever is
-reachable from the internet. Set `local_certs` to skip this and use Caddy's own local CA
+reachable from the internet, or via DNS-01 when `cloudflare_api_token` is set. Set `local_certs` to skip this and use Caddy's own local CA
 instead — for testing against a domain that isn't (or can't yet be) publicly reachable;
 browsers and clients won't trust the certificate unless they trust that local CA too.
+
+## Custom Caddyfile snippets
+
+Anything the options don't cover goes in `*.caddy` files under `/addon_configs/*_caddy/`:
+
+| Path              | Imported into                                                 |
+| ----------------- | ------------------------------------------------------------- |
+| `global.d/`       | The global options block                                      |
+| `probes.d/`       | The scanner probe matcher (conditions are ANDed with `path`)  |
+| `sites.d/<name>/` | The site of that subdomain                                    |
+| `extra.d/`        | The top level, for your own sites and snippets                |
+
+Restart the add-on after changing them.
 
 ### Hardening
 
 `hardening` sets protective defaults not otherwise applied automatically. Every knob below
 is disabled by setting it to `0` (or an empty list) — there's no separate `enabled` flag.
 
-- Client-facing timeouts fixed, not configurable: 5m hard ceiling on reading a request body or writing a response, 60s idle timeout on each (reset on every byte transferred, so a slow-but-active upload or download isn't cut off early).
+- Client-facing timeouts fixed, not configurable: 5m hard ceiling on reading a request body or writing a response,
+  60s idle timeout on each (reset on every byte transferred, so a slow-but-active upload or download isn't cut off early).
 - **`hardening.rate_limit.events`/`.window`** (default `500` requests per `10s`) — per-site,
   per-client rate limit, keyed on the resolved real client IP (see below). Set `events` to
   `0` to disable.
@@ -66,6 +83,8 @@ is disabled by setting it to `0` (or an empty list) — there's no separate `ena
   `config.php`, `wp-config`) — a list of glob patterns matched against the request path; a
   match gets rejected with a 403 before reaching the upstream. This is a fixed list you can
   edit, not a WAF. Empty list disables it.
+- **`hardening.frame_busting`** (default `true`) — sends `X-Frame-Options: DENY` and adds
+  `Content-Security-Policy: frame-ancestors 'none'` (keeping any upstream CSP).
 - **`hardening.permissions_policy`** (default: camera, microphone, geolocation, USB,
   Bluetooth, and other sensitive browser features) — a list of feature names denied via the
   Permissions-Policy header, replacing any value the upstream sets. Empty list omits the
@@ -73,8 +92,7 @@ is disabled by setting it to `0` (or an empty list) — there's no separate `ena
 
 Always on, not configurable: `X-Content-Type-Options: nosniff`,
 `Referrer-Policy: same-origin`, `Cross-Origin-Opener-Policy: same-origin`,
-`Cross-Origin-Embedder-Policy: credentialless`, `X-Frame-Options: DENY`,
-a `Content-Security-Policy: frame-ancestors 'none'` (added, not replacing an upstream CSP),
+`Cross-Origin-Embedder-Policy: credentialless`,
 `X-Powered-By` removed, and JSON access logging per site. Also includes an internal
 `/healthz` endpoint on port 8080, used by this add-on's own container healthcheck.
 
@@ -83,9 +101,9 @@ your app isn't cut off.
 
 #### Resolving the real client IP
 
-Traffic arriving through Cloudflare Tunnel is supported: the real client IP is read from the
-`Cf-Connecting-Ip` header. For any other traffic, rate limiting falls back to the raw
-connection IP.
+Traffic arriving through Cloudflare Tunnel is supported by default: the real client IP is
+read from the `client_ip_headers` sent by `trusted_proxies`. For any other traffic, rate
+limiting falls back to the raw connection IP.
 
 ## Ports
 

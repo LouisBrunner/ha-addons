@@ -36,12 +36,28 @@ configuration:
         description: >-
           Send `Cache-Control: no-store` on every response from this site, to stop it being
           cached anywhere
+  trusted_proxies:
+    name: Trusted Proxies
+    description: >-
+      IP ranges allowed to set the real client IP
+  client_ip_headers:
+    name: Client IP Headers
+    description: >-
+      Headers Trusted Proxies put the real client IP in
+  cloudflare_api_token:
+    name: Cloudflare API Token (optional)
+    description: >-
+      Issue certificates through the DNS-01 challenge with this token
   hardening:
     name: Hardening
     description: >-
       Baseline protections applied to every subdomain (headers, rate limiting, request size
       caps)
     fields:
+      frame_busting:
+        name: Frame Busting (optional)
+        description: >-
+          Forbid other pages from embedding these sites in a frame
       hsts:
         name: HSTS
         fields:

@@ -4,14 +4,10 @@ services:
     build:
       dockerfile_inline: |
         FROM ghcr.io/home-assistant/devcontainer:6-apps
-        ARG PDS_VERSION=v0.4.5009
-        RUN apt install -y sqlite3
         RUN sed -i \
           's/system prune -f/container prune -f \&\& docker network prune -f \&\& docker image prune -f/' \
           /usr/bin/supervisor_run
     configs:
-      - source: indocker
-        target: /.indocker
       - source: hassio-supervisor
         target: /etc/systemd/system/hassio-supervisor.service
       - source: hassio-bootstrap
@@ -46,8 +42,6 @@ volumes:
       device: tmpfs
 
 configs:
-  indocker:
-    content: ""
   docker-daemon:
     content: |
       {

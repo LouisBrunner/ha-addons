@@ -15,9 +15,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/bluenviron/gortsplib/v4/pkg/base"
-	"github.com/bluenviron/gortsplib/v4/pkg/description"
-	"github.com/bluenviron/gortsplib/v4/pkg/format"
+	"github.com/bluenviron/gortsplib/v5/pkg/base"
+	"github.com/bluenviron/gortsplib/v5/pkg/description"
+	"github.com/bluenviron/gortsplib/v5/pkg/format"
 	"github.com/pion/rtp"
 	xdraw "golang.org/x/image/draw"
 	xfont "golang.org/x/image/font"
@@ -285,7 +285,7 @@ func (me *client) recordH264Thumbnail(f *format.H264, p *rtp.Packet) error {
 		me.thumbnailRecorder.h264 = d
 	}
 
-	nalUnits, err := me.thumbnailRecorder.h264.Decode(p)
+	nalUnits, _, err := me.thumbnailRecorder.h264.Decode2(p)
 	if err != nil {
 		// "need more packets" is normal for FU-A fragments, not a real error
 		return nil
