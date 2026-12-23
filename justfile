@@ -33,14 +33,14 @@ _rebuild target:
     #!/bin/zsh -euo pipefail
 
     case "${HOT_CHANGED_FILES:-}" in
-        *config.yaml*) script="just reset-cache {{ target }}" ;;
-        *) script="ha apps rebuild --force local_{{ target }} && ha apps start local_{{ target }}" ;;
+        *config.yaml*) script="just _reset-cache {{ target }}" ;;
+        *) script="ha store reload && ha apps rebuild --force local_{{ target }} && ha apps start local_{{ target }}" ;;
     esac
     docker compose exec -T devcontainer bash -c "$script"
 
 [private]
 _reset-cache target:
-    #!/bin/zsh -euo pipefail
+    #!/bin/zsh -euopipefail
 
     slug="local_{{ target }}"
     jq --arg slug "${slug}" '.user[$slug].version = "0.0.0"' /mnt/supervisor/apps.json >/tmp/apps.json.new

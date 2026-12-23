@@ -4,6 +4,7 @@ services:
     build:
       dockerfile_inline: |
         FROM ghcr.io/home-assistant/devcontainer:6-apps
+        COPY --from=ghcr.io/casey/just:1.60.0 /just /usr/local/bin/
         RUN sed -i \
           's/system prune -f/container prune -f \&\& docker network prune -f \&\& docker image prune -f/' \
           /usr/bin/supervisor_run
