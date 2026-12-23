@@ -57,7 +57,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: frenck/action-app-linter@v2.21.1
+      - uses: frenck/action-app-linter@v2.21.3
         with:
           path: "./${{ matrix.path }}"
 

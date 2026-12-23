@@ -17,7 +17,7 @@ workflows:
     '.github/workflows/lint.yml': []
     '.github/workflows/vet.yml':
         - 'actions/checkout@v7.0.1'
-        - 'frenck/action-app-linter@v2.21.1'
+        - 'frenck/action-app-linter@v2.21.3'
         - 'home-assistant/actions@a7c616ce81ccda50150bf1595786c71b1883fabb'
 dependencies:
     'actions/checkout@v7.0.1':
@@ -50,9 +50,9 @@ dependencies:
         commit: 'sha1-d7f5e7f509e45cec5c76c4d5afdd7de93d0b3df5'
         owner_id: 5429470
         repo_id: 288485773
-    'frenck/action-app-linter@v2.21.1':
-        ref: 'v2.21.1'
-        commit: 'sha1-b9cfd1bc62ba60d2c4fc96317b5f7ada5923f4a7'
+    'frenck/action-app-linter@v2.21.3':
+        ref: 'v2.21.3'
+        commit: 'sha1-479f4f053b96ed00a83ce2c7d8f858e22475aa98'
         owner_id: 195327
         repo_id: 329084004
     'home-assistant/actions@a7c616ce81ccda50150bf1595786c71b1883fabb':
