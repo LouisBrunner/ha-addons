@@ -7,7 +7,7 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'docker/login-action@650006c6eb7dba73a995cc03b0b2d7f5ca915bee'
         - 'docker/setup-buildx-action@d7f5e7f509e45cec5c76c4d5afdd7de93d0b3df5'
-        - 'home-assistant/actions@a7c616ce81ccda50150bf1595786c71b1883fabb'
+        - 'home-assistant/actions@edeabbe599813c3fe3fedaca2291cb63968e4311'
         - 'home-assistant/builder@2026.09.0'
         - 'sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6'
     '.github/workflows/builder.yaml':
