@@ -12,13 +12,13 @@ workflows:
         - 'sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6'
     '.github/workflows/builder.yaml':
         - 'actions/checkout@v7.0.1'
-        - 'home-assistant/actions@a7c616ce81ccda50150bf1595786c71b1883fabb'
+        - 'home-assistant/actions@edeabbe599813c3fe3fedaca2291cb63968e4311'
         - 'tj-actions/changed-files@v47.0.6'
     '.github/workflows/lint.yml': []
     '.github/workflows/vet.yml':
         - 'actions/checkout@v7.0.1'
         - 'frenck/action-app-linter@v2.21.3'
-        - 'home-assistant/actions@a7c616ce81ccda50150bf1595786c71b1883fabb'
+        - 'home-assistant/actions@edeabbe599813c3fe3fedaca2291cb63968e4311'
 dependencies:
     'actions/checkout@v7.0.1':
         ref: 'v7.0.1'
@@ -58,6 +58,11 @@ dependencies:
     'home-assistant/actions@a7c616ce81ccda50150bf1595786c71b1883fabb':
         ref: 'master'
         commit: 'sha1-a7c616ce81ccda50150bf1595786c71b1883fabb'
+        owner_id: 13844975
+        repo_id: 173703505
+    'home-assistant/actions@edeabbe599813c3fe3fedaca2291cb63968e4311':
+        ref: 'master'
+        commit: 'sha1-edeabbe599813c3fe3fedaca2291cb63968e4311'
         owner_id: 13844975
         repo_id: 173703505
     'home-assistant/builder@2026.09.0':
